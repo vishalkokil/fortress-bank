@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortress Bank - Network & Infrastructure Security Architecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #111827; }
+        .equipment:hover { transform: scale(1.05); cursor: pointer; }
+        .equipment { transition: all 0.3s ease; }
+        .glow { filter: drop-shadow(0 0 10px currentColor); }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .animate-pulse-slow { animation: pulse 2s infinite; }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+    </style>
+</head>
+<body class="min-h-screen p-4">
+    <!-- Header -->
+    <div class="text-center mb-6">
+        <h1 class="text-3xl font-bold text-white mb-2">🏰 Fortress Bank - Network & Infrastructure Security</h1>
+        <p class="text-gray-400">Click on any equipment to see detailed security controls</p>
+    </div>
+
+    <!-- Layer Filter Buttons -->
+    <div class="flex justify-center gap-2 mb-6 flex-wrap" id="filterButtons">
+        <button onclick="filterLayer('all')" class="px-4 py-2 rounded-lg font-semibold bg-gray-600 text-white hover:bg-gray-500">All Layers</button>
+        <button onclick="filterLayer('network')" class="px-4 py-2 rounded-lg font-semibold bg-red-600 text-white hover:bg-red-500">Network</button>
+        <button onclick="filterLayer('infra')" class="px-4 py-2 rounded-lg font-semibold bg-green-600 text-white hover:bg-green-500">Infrastructure</button>
+        <button onclick="filterLayer('data')" class="px-4 py-2 rounded-lg font-semibold bg-blue-600 text-white hover:bg-blue-500">Data</button>
+        <button onclick="filterLayer('security')" class="px-4 py-2 rounded-lg font-semibold bg-pink-600 text-white hover:bg-pink-500">Security</button>
+        <button onclick="filterLayer('cloud')" class="px-4 py-2 rounded-lg font-semibold bg-purple-600 text-white hover:bg-purple-500">Cloud</button>
+    </div>
+
+    <!-- Main Diagram -->
+    <div class="bg-gray-800 rounded-2xl p-4 mb-6">
+        <svg viewBox="0 0 1200 620" class="w-full" id="mainDiagram">
+            <!-- Gradient Definitions -->
+            <defs>
+                <linearGradient id="networkZone" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ef4444" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#ef4444" stop-opacity="0.05"/>
+                </linearGradient>
+                <linearGradient id="infraZone" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#22c55e" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#22c55e" stop-opacity="0.05"/>
+                </linearGradient>
+                <linearGradient id="dataZone" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.05"/>
+                </linearGradient>
+                <linearGradient id="securityZone" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ec4899" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#ec4899" stop-opacity="0.05"/>
+                </linearGradient>
+                <linearGradient id="cloudZoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.05"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Zone Labels -->
+            <text x="120" y="30" fill="#ef4444" font-size="14" font-weight="bold" text-anchor="middle">NETWORK LAYER</text>
+            <text x="450" y="30" fill="#22c55e" font-size="14" font-weight="bold" text-anchor="middle">INFRASTRUCTURE LAYER</text>
+            <text x="750" y="30" fill="#3b82f6" font-size="14" font-weight="bold" text-anchor="middle">DATA LAYER</text>
+            <text x="1050" y="30" fill="#7c3aed" font-size="14" font-weight="bold" text-anchor="middle">CLOUD LAYER</text>
+
+            <!-- Zone Backgrounds -->
+            <rect x="10" y="40" width="220" height="520" rx="10" fill="url(#networkZone)" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5"/>
+            <rect x="240" y="40" width="350" height="520" rx="10" fill="url(#infraZone)" stroke="#22c55e" stroke-width="2" stroke-dasharray="5,5"/>
+            <rect x="600" y="40" width="200" height="350" rx="10" fill="url(#dataZone)" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5,5"/>
+            <rect x="600" y="400" width="200" height="160" rx="10" fill="url(#securityZone)" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,5"/>
+            <rect x="810" y="40" width="380" height="520" rx="10" fill="url(#cloudZoneGrad)" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,5"/>
+
+            <!-- Security Zone Label -->
+            <text x="700" y="420" fill="#ec4899" font-size="12" font-weight="bold" text-anchor="middle">SECURITY OPS</text>
+
+            <!-- Connection Lines -->
+            <g stroke="#4b5563" stroke-width="2" fill="none">
+                <path d="M 90 90 L 90 120"/>
+                <path d="M 90 170 L 90 220"/>
+                <path d="M 90 320 L 90 370"/>
+                <path d="M 160 420 L 250 420"/>
+                <path d="M 350 420 L 350 180"/>
+                <path d="M 350 180 L 400 180"/>
+                <path d="M 350 280 L 400 280"/>
+                <path d="M 350 380 L 400 380"/>
+                <path d="M 350 480 L 400 480"/>
+                <path d="M 520 180 L 620 180"/>
+                <path d="M 520 280 L 620 280"/>
+                <path d="M 780 180 L 850 180"/>
+                <path d="M 700 440 L 700 340" stroke-dasharray="4,4" stroke="#ec4899"/>
+            </g>
+
+            <!-- NETWORK EQUIPMENT -->
+            <!-- Internet Cloud -->
+            <g class="equipment" data-layer="network">
+                <ellipse cx="90" cy="70" rx="50" ry="25" fill="#1f2937" stroke="#6b7280" stroke-width="2"/>
+                <text x="90" y="75" text-anchor="middle" fill="white" font-size="12">🌍 Internet</text>
+            </g>
+
+            <!-- Edge Router -->
+            <g class="equipment" data-layer="network" onclick="showDetails('edgeRouter')">
+                <rect x="20" y="120" width="140" height="50" rx="8" fill="#dc2626" stroke="#fff" stroke-width="1"/>
+                <text x="90" y="142" text-anchor="middle" fill="white" font-size="11" font-weight="bold">🌐 Edge Router</text>
+                <text x="90" y="158" text-anchor="middle" fill="white" font-size="9">BGP, ACLs, uRPF</text>
+            </g>
+
+            <!-- Perimeter Firewall -->
+            <g class="equipment" data-layer="network" onclick="showDetails('perimeterFW')">
+                <rect x="20" y="220" width="140" height="100" rx="8" fill="#ea580c" stroke="#fff" stroke-width="1"/>
+                <text x="90" y="250" text-anchor="middle" fill="white" font-size="11" font-weight="bold">🔥 Perimeter FW</text>
+                <text x="90" y="268" text-anchor="middle" fill="white" font-size="9">NGFW + IPS/IDS</text>
+                <text x="90" y="285" text-anchor="middle" fill="white" font-size="9">SSL Inspection</text>
+                <text x="90" y="302" text-anchor="middle" fill="white" font-size="9">Threat Intel</text>
+            </g>
+
+            <!-- Core Switch -->
+            <g class="equipment" data-layer="network" onclick="showDetails('coreSwitch')">
+                <rect x="20" y="370" width="140" height="70" rx="8" fill="#ca8a04" stroke="#fff" stroke-width="1"/>
+                <text x="90" y="398" text-anchor="middle" fill="white" font-size="11" font-weight="bold">🔀 Core Switch</text>
+                <text x="90" y="416" text-anchor="middle" fill="white" font-size="9">VLANs, 802.1X</text>
+                <text x="90" y="432" text-anchor="middle" fill="white" font-size="9">DHCP Snooping</text>
+            </g>
+
+            <!-- Internal Firewall -->
+            <g class="equipment" data-layer="network" onclick="showDetails('internalFW')">
+                <rect x="250" y="390" width="100" height="60" rx="8" fill="#16a34a" stroke="#fff" stroke-width="1"/>
+                <text x="300" y="415" text-anchor="middle" fill="white" font-size="10" font-weight="bold">🛡️ Internal FW</text>
+                <text x="300" y="432" text-anchor="middle" fill="white" font-size="8">Micro-Segment</text>
+            </g>
+
+            <!-- INFRASTRUCTURE -->
+            <!-- Load Balancer -->
+            <g class="equipment" data-layer="infra" onclick="showDetails('loadBalancer')">
+                <rect x="400" y="140" width="120" height="60" rx="8" fill="#0891b2" stroke="#fff" stroke-width="1"/>
+                <text x="460" y="165" text-anchor="middle" fill="white" font-size="10" font-weight="bold">⚖️ Load Balancer</text>
+                <text x="460" y="182" text-anchor="middle" fill="white" font-size="8">SSL/TLS, Health</text>
+            </g>
+
+            <!-- WAF -->
+            <g class="equipment" data-layer="infra" onclick="showDetails('waf')">
+                <rect x="400" y="240" width="120" height="60" rx="8" fill="#7c3aed" stroke="#fff" stroke-width="1"/>
+                <text x="460" y="265" text-anchor="middle" fill="white" font-size="10" font-weight="bold">🔍 WAF</text>
+                <text x="460" y="282" text-anchor="middle" fill="white" font-size="8">OWASP, Bot Detect</text>
+            </g>
+
+            <!-- API Gateway -->
+            <g class="equipment" data-layer="infra" onclick="showDetails('apiGateway')">
+                <rect x="400" y="340" width="120" height="60" rx="8" fill="#db2777" stroke="#fff" stroke-width="1"/>
+                <text x="460" y="365" text-anchor="middle" fill="white" font-size="10" font-weight="bold">🚪 API Gateway</text>
+                <text x="460" y="382" text-anchor="middle" fill="white" font-size="8">OAuth, mTLS, Rate</text>
+            </g>
+
+            <!-- App Server -->
+            <g class="equipment" data-layer="infra" onclick="showDetails('appServer')">
+                <rect x="400" y="440" width="120" height="80" rx="8" fill="#0d9488" stroke="#fff" stroke-width="1"/>
+                <text x="460" y="470" text-anchor="middle" fill="white" font-size="10" font-weight="bold">💻 App Servers</text>
+                <text x="460" y="487" text-anchor="middle" fill="white" font-size="8">CIS Hardened</text>
+                <text x="460" y="502" text-anchor="middle" fill="white" font-size="8">Container Security</text>
+            </g>
+
+            <!-- DATA TIER -->
+            <!-- Database -->
+            <g class="equipment" data-layer="data" onclick="showDetails('database')">
+                <rect x="620" y="100" width="160" height="80" rx="8" fill="#2563eb" stroke="#fff" stroke-width="1"/>
+                <text x="700" y="130" text-anchor="middle" fill="white" font-size="11" font-weight="bold">🗄️ Database</text>
+                <text x="700" y="148" text-anchor="middle" fill="white" font-size="9">TDE + Tokenization</text>
+                <text x="700" y="165" text-anchor="middle" fill="white" font-size="9">Column Encryption</text>
+            </g>
+
+            <!-- HSM -->
+            <g class="equipment" data-layer="data" onclick="showDetails('hsm')">
+                <rect x="620" y="220" width="160" height="80" rx="8" fill="#4f46e5" stroke="#fff" stroke-width="1"/>
+                <text x="700" y="250" text-anchor="middle" fill="white" font-size="11" font-weight="bold">🔐 HSM</text>
+                <text x="700" y="268" text-anchor="middle" fill="white" font-size="9">FIPS 140-2 L3</text>
+                <text x="700" y="285" text-anchor="middle" fill="white" font-size="9">Key Management</text>
+            </g>
+
+            <!-- SECURITY -->
+            <!-- SIEM -->
+            <g class="equipment" data-layer="security" onclick="showDetails('siem')">
+                <rect x="620" y="450" width="80" height="80" rx="8" fill="#e11d48" stroke="#fff" stroke-width="1"/>
+                <text x="660" y="485" text-anchor="middle" fill="white" font-size="10" font-weight="bold">📊 SIEM</text>
+                <text x="660" y="502" text-anchor="middle" fill="white" font-size="8">24/7 SOC</text>
+            </g>
+
+            <!-- PAM -->
+            <g class="equipment" data-layer="security" onclick="showDetails('pam')">
+                <rect x="710" y="450" width="80" height="80" rx="8" fill="#9333ea" stroke="#fff" stroke-width="1"/>
+                <text x="750" y="485" text-anchor="middle" fill="white" font-size="10" font-weight="bold">👤 PAM</text>
+                <text x="750" y="502" text-anchor="middle" fill="white" font-size="8">Privileged</text>
+            </g>
+
+            <!-- CLOUD -->
+            <!-- Cloud Gateway -->
+            <g class="equipment" data-layer="cloud" onclick="showDetails('cloudGateway')">
+                <rect x="830" y="100" width="150" height="60" rx="8" fill="#0284c7" stroke="#fff" stroke-width="1"/>
+                <text x="905" y="125" text-anchor="middle" fill="white" font-size="10" font-weight="bold">☁️ Cloud Gateway</text>
+                <text x="905" y="145" text-anchor="middle" fill="white" font-size="8">Direct Connect/VPN</text>
+            </g>
+
+            <!-- CMS Cloud -->
+            <g class="equipment" data-layer="cloud" onclick="showDetails('cmsCloud')">
+                <rect x="830" y="200" width="340" height="200" rx="12" fill="#6d28d9" stroke="#fff" stroke-width="1"/>
+                <text x="1000" y="240" text-anchor="middle" fill="white" font-size="14" font-weight="bold">💳 Cloud CMS Platform</text>
+                <text x="1000" y="270" text-anchor="middle" fill="white" font-size="10">PCI DSS Level 1 Certified</text>
+                
+                <rect x="850" y="290" width="100" height="40" rx="6" fill="#5b21b6"/>
+                <text x="900" y="315" text-anchor="middle" fill="white" font-size="9">Card Processing</text>
+                
+                <rect x="960" y="290" width="100" height="40" rx="6" fill="#5b21b6"/>
+                <text x="1010" y="315" text-anchor="middle" fill="white" font-size="9">Fraud Detection</text>
+                
+                <rect x="1070" y="290" width="80" height="40" rx="6" fill="#5b21b6"/>
+                <text x="1110" y="315" text-anchor="middle" fill="white" font-size="9">3DS Server</text>
+                
+                <rect x="900" y="350" width="120" height="35" rx="6" fill="#4c1d95"/>
+                <text x="960" y="372" text-anchor="middle" fill="white" font-size="9">Visa/Mastercard</text>
+            </g>
+
+            <!-- Legend -->
+            <g transform="translate(830, 450)">
+                <rect width="340" height="100" rx="8" fill="#1f2937" stroke="#4b5563"/>
+                <text x="170" y="20" text-anchor="middle" fill="white" font-size="11" font-weight="bold">🔒 Security Controls Legend</text>
+                <circle cx="30" cy="45" r="8" fill="#ef4444"/>
+                <text x="50" y="49" fill="white" font-size="9">Network</text>
+                <circle cx="120" cy="45" r="8" fill="#22c55e"/>
+                <text x="140" y="49" fill="white" font-size="9">Infrastructure</text>
+                <circle cx="230" cy="45" r="8" fill="#3b82f6"/>
+                <text x="250" y="49" fill="white" font-size="9">Data</text>
+                <circle cx="30" cy="70" r="8" fill="#ec4899"/>
+                <text x="50" y="74" fill="white" font-size="9">Security</text>
+                <circle cx="120" cy="70" r="8" fill="#7c3aed"/>
+                <text x="140" y="74" fill="white" font-size="9">Cloud</text>
+                <text x="280" y="74" fill="#9ca3af" font-size="8">Click any box →</text>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="modal fixed inset-0 bg-black bg-opacity-70 items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-2xl p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h2 id="modalTitle" class="text-2xl font-bold text-white"></h2>
+                    <p id="modalPurpose" class="text-gray-400 mt-1"></p>
+                    <span id="modalCategory" class="inline-block px-3 py-1 rounded-full text-sm mt-2 text-white"></span>
+                </div>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white text-3xl">&times;</button>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-gray-700 rounded-xl p-4">
+                    <h3 class="text-lg font-bold text-green-400 mb-4">✅ Security Controls</h3>
+                    <div id="securityControls" class="space-y-3 max-h-80 overflow-y-auto"></div>
+                </div>
+                <div class="bg-gray-700 rounded-xl p-4">
+                    <h3 class="text-lg font-bold text-blue-400 mb-4">⚙️ Configuration Example</h3>
+                    <pre id="configExample" class="bg-gray-900 p-4 rounded-lg text-sm text-green-400 overflow-x-auto whitespace-pre-wrap font-mono"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Reference Table -->
+    <div class="bg-gray-800 rounded-2xl p-6">
+        <h2 class="text-xl font-bold text-white mb-4">📋 Equipment Security Quick Reference</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="border-b border-gray-600">
+                        <th class="p-3 text-gray-400">Equipment</th>
+                        <th class="p-3 text-gray-400">Layer</th>
+                        <th class="p-3 text-gray-400">Primary Security Control</th>
+                        <th class="p-3 text-gray-400">PCI DSS</th>
+                    </tr>
+                </thead>
+                <tbody class="text-white">
+                    <tr class="border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer" onclick="showDetails('edgeRouter')">
+                        <td class="p-3">🌐 Edge Router</td>
+                        <td class="p-3"><span class="px-2 py-1 bg-red-900 rounded text-xs">Network</span></td>
+                        <td class="p-3">ACLs, BGP Security, uRPF</td>
+                        <td class="p-3">1.1, 1.2</td>
+                    </tr>
+                    <tr class="border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer" onclick="showDetails('perimeterFW')">
+                        <td class="p-3">🔥 Perimeter Firewall</td>
+                        <td class="p-3"><span class="px-2 py-1 bg-red-900 rounded text-xs">Network</span></td>
+                        <td class="p-3">Stateful Inspection, IPS/IDS</td>
+                        <td class="p-3">1.1, 1.2, 1.3</td>
+                    </tr>
+                    <tr class="border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer" onclick="showDetails('coreSwitch')">
+                        <td class="p-3">🔀 Core Switch</td>
+                        <td class="p-3"><span class="px-2 py-1 bg-red-900 rounded text-xs">Network</span></td>
+                        <td class="p-3">VLAN Segmentation, 802.1X</td>
+                        <td class="p-3">1.2, 1.3</td>
+                    </tr>
+                    <tr class="border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer" onclick="showDetails('waf')">
+                        <td class="p-3">🔍 WAF</td>
+                        <td class="p-3"><span class="px-2 py-1 bg-green-900 rounded text-xs">Infra</span></td>
+                        <td class="p-3">OWASP Top 10 Protection</td>
+                        <td class="p-3">6.4, 6.5, 6.6</td>
+                    </tr>
+                    <tr class="border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer" onclick="showDetails('apiGateway')">
+                        <td class="p-3">🚪 API Gateway</td>
+                        <td class="p-3"><span class="px-2 py-1 bg-green-900 rounded text-xs">Infra</span></td>
+                        <td class="p-3">OAuth 2.0, mTLS, Rate Limiting</td>
+                        <td class="p-3">7.1, 8.1</td>
+                    </tr>
+                    <tr class="border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer" onclick="showDetails('hsm')">
+                        <td class="p-3">🔐 HSM</td>
+                        <td class="p-3"><span class="px-2 py-1 bg-blue-900 rounded text-xs">Data</span></td>
+                        <td class="p-3">FIPS 140-2 L3, Key Management</td>
+                        <td class="p-3">3.5, 3.6</td>
+                    </tr>
+                    <tr class="border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer" onclick="showDetails('database')">
+                        <td class="p-3">🗄️ Database</td>
+                        <td class="p-3"><span class="px-2 py-1 bg-blue-900 rounded text-xs">Data</span></td>
+                        <td class="p-3">TDE, Tokenization, Audit</td>
+                        <td class="p-3">3.4, 3.5, 10.2</td>
+                    </tr>
+                    <tr class="hover:bg-gray-700/50 cursor-pointer" onclick="showDetails('cmsCloud')">
+                        <td class="p-3">💳 Cloud CMS</td>
+                        <td class="p-3"><span class="px-2 py-1 bg-purple-900 rounded text-xs">Cloud</span></td>
+                        <td class="p-3">PCI DSS L1, SOC 2, mTLS</td>
+                        <td class="p-3">12.8, 12.9</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-6 text-center text-gray-500 text-sm">
+        <p>Fortress Bank CMS Security Architecture | Chomanand Kokil | December 2025</p>
+    </div>
+
+    <script>
+        // Equipment Security Data
+        const equipmentData = {
+            edgeRouter: {
+                name: "🌐 Edge Router",
+                category: "Network",
+                categoryColor: "#ef4444",
+                purpose: "First point of entry from internet/external networks",
+                controls: [
+                    { name: "Access Control Lists (ACLs)", desc: "Permit/deny rules based on IP, port, protocol" },
+                    { name: "BGP Security (RPKI)", desc: "Validate route origins to prevent BGP hijacking" },
+                    { name: "uRPF", desc: "Drop packets with spoofed source IPs" },
+                    { name: "Rate Limiting", desc: "Limit packets/second per source" },
+                    { name: "SSH Only Access", desc: "Disable Telnet, use SSH v2 with key-based auth" },
+                    { name: "SNMP v3", desc: "Encrypted monitoring with authentication" },
+                    { name: "Logging to SIEM", desc: "Send all logs to central security monitoring" }
+                ],
+                config: `! Edge Router Hardening
+access-list 101 deny ip any any fragments
+access-list 101 deny icmp any any redirect
+ip verify unicast source reachable-via rx
+line vty 0 4
+ transport input ssh
+ exec-timeout 5 0
+logging host 10.1.1.100
+snmp-server group SECURE v3 priv`
+            },
+            perimeterFW: {
+                name: "🔥 Perimeter Firewall (NGFW)",
+                category: "Network",
+                categoryColor: "#ef4444",
+                purpose: "Primary security boundary between untrusted and trusted networks",
+                controls: [
+                    { name: "Stateful Packet Inspection", desc: "Track connection states, block invalid packets" },
+                    { name: "IPS/IDS Signatures", desc: "Detect and block known attack patterns" },
+                    { name: "Geo-IP Blocking", desc: "Block traffic from high-risk countries" },
+                    { name: "SSL/TLS Inspection", desc: "Decrypt and inspect encrypted traffic" },
+                    { name: "Application Control", desc: "Allow only approved applications" },
+                    { name: "Threat Intelligence Feeds", desc: "Auto-update with latest IOCs" },
+                    { name: "Zone-Based Policies", desc: "Strict rules between security zones" },
+                    { name: "HA Configuration", desc: "Active-Passive failover" }
+                ],
+                config: `# FortiGate / Palo Alto Config
+config firewall policy
+  set name "DMZ-to-Internal"
+  set srczone "dmz"
+  set dstzone "internal"
+  set action accept
+  set ips-sensor "high-security"
+  set ssl-ssh-profile "deep-inspection"
+  set logtraffic all
+end
+config ips global
+  set database extended
+  set signature-update schedule daily`
+            },
+            coreSwitch: {
+                name: "🔀 Core/Distribution Switch",
+                category: "Network",
+                categoryColor: "#ef4444",
+                purpose: "Central switching fabric connecting all network segments",
+                controls: [
+                    { name: "VLAN Segmentation", desc: "Separate CDE, internal, DMZ into isolated VLANs" },
+                    { name: "Private VLANs", desc: "Isolate hosts within same VLAN (PCI requirement)" },
+                    { name: "802.1X Port Security", desc: "Authenticate devices before granting access" },
+                    { name: "DHCP Snooping", desc: "Prevent rogue DHCP servers" },
+                    { name: "Dynamic ARP Inspection", desc: "Block ARP spoofing attacks" },
+                    { name: "IP Source Guard", desc: "Prevent IP spoofing at switch port" },
+                    { name: "Storm Control", desc: "Limit broadcast/multicast" },
+                    { name: "BPDU Guard", desc: "Prevent rogue switches" }
+                ],
+                config: `! Cisco Core Switch Hardening
+vlan 100
+ name CDE-Zone
+vlan 200
+ name Internal-Zone
+vlan 300
+ name DMZ-Zone
+interface range Gi1/0/1-24
+ switchport port-security maximum 2
+ switchport port-security violation shutdown
+ dot1x port-control auto
+ip dhcp snooping
+ip dhcp snooping vlan 100,200,300
+ip arp inspection vlan 100,200,300`
+            },
+            internalFW: {
+                name: "🛡️ Internal Firewall",
+                category: "Network",
+                categoryColor: "#22c55e",
+                purpose: "Micro-segmentation between internal zones (Zero Trust)",
+                controls: [
+                    { name: "Micro-Segmentation", desc: "Control east-west traffic between tiers" },
+                    { name: "Application-Aware Rules", desc: "Allow specific protocols, not just ports" },
+                    { name: "User-Based Policies", desc: "Different rules per role/group" },
+                    { name: "Zero Trust Model", desc: "Verify every connection attempt" },
+                    { name: "Full Packet Logging", desc: "Capture traffic for forensics" },
+                    { name: "Lateral Movement Prevention", desc: "Block unauthorized server-to-server" }
+                ],
+                config: `# Internal Firewall Policy
+zone "web-tier" to "app-tier"
+  allow tcp/443 from web-servers
+  deny all log
+
+zone "app-tier" to "db-tier"
+  allow tcp/1433 from app-servers
+  allow tcp/3306 from app-servers
+  deny all log
+
+zone "any" to "hsm"
+  allow tcp/1500 from app-servers only
+  deny all log alert`
+            },
+            loadBalancer: {
+                name: "⚖️ Load Balancer",
+                category: "Infrastructure",
+                categoryColor: "#22c55e",
+                purpose: "Distribute traffic across servers, SSL termination",
+                controls: [
+                    { name: "SSL/TLS Offloading", desc: "Terminate TLS 1.3, forward encrypted internally" },
+                    { name: "Certificate Management", desc: "Auto-rotate certs, HSM for private keys" },
+                    { name: "Health Checks", desc: "Remove unhealthy servers from pool" },
+                    { name: "Connection Limits", desc: "Max connections per client IP" },
+                    { name: "Session Persistence", desc: "Secure session affinity" },
+                    { name: "HTTP Security Headers", desc: "HSTS, X-Frame-Options, CSP" },
+                    { name: "Rate Limiting", desc: "Requests/second per source" }
+                ],
+                config: `# F5 / HAProxy Configuration
+frontend https_frontend
+  bind *:443 ssl crt /etc/ssl/cert.pem
+  http-request set-header X-Forwarded-Proto https
+  http-response set-header Strict-Transport-Security \\
+    "max-age=31536000; includeSubDomains"
+  http-response set-header X-Frame-Options DENY
+  rate-limit sessions 100/minute
+
+backend app_pool
+  balance roundrobin
+  option httpchk GET /health
+  server app1 10.1.2.1:8080 check ssl verify required
+  server app2 10.1.2.2:8080 check ssl verify required`
+            },
+            waf: {
+                name: "🔍 Web Application Firewall",
+                category: "Infrastructure",
+                categoryColor: "#22c55e",
+                purpose: "Protect applications from OWASP Top 10 attacks",
+                controls: [
+                    { name: "OWASP Core Rule Set", desc: "Block SQLi, XSS, command injection" },
+                    { name: "Bot Detection", desc: "Identify and block malicious bots" },
+                    { name: "API Protection", desc: "Validate JSON/XML schemas" },
+                    { name: "Virtual Patching", desc: "Block exploits for unpatched vulns" },
+                    { name: "Request Size Limits", desc: "Prevent buffer overflow" },
+                    { name: "IP Reputation", desc: "Block known malicious IPs" },
+                    { name: "ML Anomaly Detection", desc: "Detect zero-day attacks" },
+                    { name: "Response Filtering", desc: "Block data leakage" }
+                ],
+                config: `# ModSecurity / AWS WAF Rules
+SecRuleEngine On
+SecRequestBodyLimit 10485760
+
+# SQL Injection Protection
+SecRule ARGS "@detectSQLi" \\
+  "id:1001,deny,status:403,msg:'SQL Injection Attempt'"
+
+# XSS Protection  
+SecRule ARGS "@detectXSS" \\
+  "id:1002,deny,status:403,msg:'XSS Attack Detected'"
+
+# Data Leakage Prevention
+SecRule RESPONSE_BODY "@contains card_number" \\
+  "id:1003,deny,msg:'Sensitive Data Leak'"
+
+# Rate Limiting
+SecRule IP:REQUEST_RATE "@gt 100" \\
+  "id:1004,deny,msg:'Rate Limit Exceeded'"`
+            },
+            apiGateway: {
+                name: "🚪 API Gateway",
+                category: "Infrastructure",
+                categoryColor: "#22c55e",
+                purpose: "Secure API entry point with authentication and rate limiting",
+                controls: [
+                    { name: "OAuth 2.0 / OIDC", desc: "Token-based authentication" },
+                    { name: "mTLS (Mutual TLS)", desc: "Both client and server present certs" },
+                    { name: "API Key Management", desc: "Issue, rotate, revoke keys centrally" },
+                    { name: "Rate Limiting", desc: "Per-client, per-endpoint quotas" },
+                    { name: "Request Validation", desc: "OpenAPI schema validation" },
+                    { name: "JWT Validation", desc: "Verify signature, expiry, claims" },
+                    { name: "Throttling & Quotas", desc: "Daily/monthly limits" },
+                    { name: "Audit Logging", desc: "Full API activity trail" }
+                ],
+                config: `# Kong / Apigee Configuration
+_format_version: "2.1"
+services:
+  - name: card-service
+    url: https://internal-api:8443
+    plugins:
+      - name: oauth2
+        config:
+          enable_client_credentials: true
+          token_expiration: 3600
+      - name: rate-limiting
+        config:
+          minute: 100
+          policy: redis
+      - name: request-validator
+        config:
+          body_schema: |
+            {"type":"object",
+             "required":["card_token","amount"]}
+      - name: mtls
+        config:
+          ca_certificates: ["ca-cert-id"]`
+            },
+            appServer: {
+                name: "💻 Application Server",
+                category: "Infrastructure",
+                categoryColor: "#22c55e",
+                purpose: "Run business logic and process transactions",
+                controls: [
+                    { name: "OS Hardening (CIS)", desc: "Remove unnecessary services, secure configs" },
+                    { name: "Container Security", desc: "Signed images, no root, runtime protection" },
+                    { name: "RASP", desc: "Runtime Application Self-Protection" },
+                    { name: "Secrets Management", desc: "Vault for credentials, not in code" },
+                    { name: "Dependency Scanning", desc: "Check for vulnerable libraries" },
+                    { name: "Code Signing", desc: "Only run verified code" },
+                    { name: "Memory Protection", desc: "ASLR, DEP, stack canaries" },
+                    { name: "Least Privilege", desc: "Run as non-root, minimal permissions" }
+                ],
+                config: `# Server Hardening Checklist
+✓ CIS Level 2 benchmark applied
+✓ SELinux/AppArmor enforcing mode
+✓ Automatic security patching (unattended-upgrades)
+✓ EDR agent installed (CrowdStrike/SentinelOne)
+✓ File integrity monitoring (AIDE/OSSEC)
+✓ Centralized logging to SIEM
+✓ No direct internet access
+✓ SSH key-based auth only
+✓ Firewall (iptables/nftables) restrictive
+✓ Unnecessary services disabled
+
+# Container Security (Kubernetes)
+securityContext:
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false`
+            },
+            database: {
+                name: "🗄️ Database Server",
+                category: "Data",
+                categoryColor: "#3b82f6",
+                purpose: "Store and manage sensitive cardholder and transaction data",
+                controls: [
+                    { name: "TDE (Transparent Data Encryption)", desc: "Encrypt all data at rest" },
+                    { name: "Column-Level Encryption", desc: "Extra encryption for PAN, CVV" },
+                    { name: "Tokenization", desc: "Replace PANs with non-reversible tokens" },
+                    { name: "Privileged Access Management", desc: "DBAs use PAM with recording" },
+                    { name: "Query Auditing", desc: "Log all queries on sensitive tables" },
+                    { name: "Row-Level Security", desc: "Users see only authorized data" },
+                    { name: "Backup Encryption", desc: "AES-256 for all backups" },
+                    { name: "Connection Encryption", desc: "TLS 1.3 for all clients" }
+                ],
+                config: `-- SQL Server / Oracle Security Config
+
+-- Enable TDE
+ALTER DATABASE CardDB SET ENCRYPTION ON;
+CREATE DATABASE ENCRYPTION KEY
+  WITH ALGORITHM = AES_256;
+
+-- Column-Level Encryption
+CREATE COLUMN MASTER KEY CMK_Cards
+  WITH (KEY_STORE_PROVIDER_NAME = 'HSM');
+
+-- Tokenization Trigger
+CREATE TRIGGER trg_tokenize_pan
+ON Cards INSTEAD OF INSERT
+AS BEGIN
+  INSERT INTO Cards (customer_id, pan_token, expiry)
+  SELECT customer_id, 
+         dbo.fn_tokenize(pan),  -- HSM tokenization
+         expiry
+  FROM inserted;
+END;
+
+-- Audit Configuration
+CREATE SERVER AUDIT CardAudit TO FILE;
+CREATE DATABASE AUDIT SPECIFICATION CardAuditSpec
+  FOR SERVER AUDIT CardAudit
+  ADD (SELECT, INSERT, UPDATE ON Cards BY public);`
+            },
+            hsm: {
+                name: "🔐 Hardware Security Module (HSM)",
+                category: "Data",
+                categoryColor: "#3b82f6",
+                purpose: "Secure key storage and cryptographic operations",
+                controls: [
+                    { name: "FIPS 140-2 Level 3", desc: "Tamper-evident/responsive hardware" },
+                    { name: "Dual Control", desc: "Two people for sensitive operations" },
+                    { name: "Split Knowledge", desc: "No single person knows full key" },
+                    { name: "Key Ceremony", desc: "Documented key generation process" },
+                    { name: "Secure Key Backup", desc: "M-of-N recovery (e.g., 3-of-5)" },
+                    { name: "Immutable Audit Logs", desc: "All crypto operations logged" },
+                    { name: "Physical Security", desc: "Locked cabinet, restricted access" },
+                    { name: "Network Isolation", desc: "Dedicated VLAN, strict rules" }
+                ],
+                config: `# Thales Luna HSM Configuration
+
+Partition: CMS_PRODUCTION
+FIPS Mode: Enabled
+Firmware: Latest certified version
+
+Access Control:
+  Crypto Officer: Key management operations
+  Crypto User: Encrypt/Decrypt only
+  Auditor: Read logs only
+
+Key Policy:
+  Algorithm: AES-256, RSA-4096
+  Extractable: No
+  Wrap with KEK: Required for backup
+
+Backup Configuration:
+  Quorum: 3-of-5 smart cards
+  Location: Secure offsite vault
+  Frequency: Monthly
+
+Network:
+  VLAN: 999 (Isolated)
+  Allowed IPs: 10.1.5.10, 10.1.5.11 (App servers only)
+  Port: TCP/1500 (PKCS#11)`
+            },
+            siem: {
+                name: "📊 SIEM / SOC Platform",
+                category: "Security",
+                categoryColor: "#ec4899",
+                purpose: "Centralized security monitoring, detection, and response",
+                controls: [
+                    { name: "Log Aggregation", desc: "Collect logs from all systems" },
+                    { name: "Real-Time Correlation", desc: "Detect patterns across sources" },
+                    { name: "Custom Detection Rules", desc: "PCI, fraud, insider threats" },
+                    { name: "Automated Alerting", desc: "Instant critical notifications" },
+                    { name: "SOAR Integration", desc: "Automated response playbooks" },
+                    { name: "Threat Hunting", desc: "Proactive threat search" },
+                    { name: "1-Year Retention", desc: "PCI DSS compliance" },
+                    { name: "WORM Storage", desc: "Tamper-proof logs" }
+                ],
+                config: `# Splunk / QRadar Detection Rules
+
+# Multiple Failed Logins
+alert when
+  source="auth_logs"
+  action="failed_login"
+  count > 5 within 5min
+  group by src_ip
+then
+  severity=HIGH
+  notify=SOC_Team
+  create_ticket=true
+
+# After Hours Admin Access
+alert when
+  source="admin_logs"
+  user_type="privileged"
+  time NOT IN (08:00-18:00 weekdays)
+then
+  severity=MEDIUM
+  notify=SOC_Team
+
+# Large Data Export
+alert when
+  source="dlp_logs"
+  action="export"
+  bytes > 1GB
+then
+  severity=HIGH
+  notify=DLP_Team
+  block_user=true
+
+# PCI CDE Access Anomaly
+alert when
+  source="firewall_logs"
+  dest_zone="CDE"
+  baseline_deviation > 3_stddev
+then
+  severity=CRITICAL
+  notify=SOC_Manager`
+            },
+            pam: {
+                name: "👤 Privileged Access Management",
+                category: "Security",
+                categoryColor: "#ec4899",
+                purpose: "Control and audit privileged/admin access",
+                controls: [
+                    { name: "Password Vaulting", desc: "Encrypted credential storage" },
+                    { name: "Just-In-Time Access", desc: "Time-limited, auto-expire" },
+                    { name: "Session Recording", desc: "Full audit of admin sessions" },
+                    { name: "MFA Required", desc: "2FA for all privileged access" },
+                    { name: "Approval Workflows", desc: "Manager approval required" },
+                    { name: "Credential Rotation", desc: "Auto-rotate after each use" },
+                    { name: "Break-Glass", desc: "Emergency access with audit" }
+                ],
+                config: `# CyberArk / BeyondTrust Configuration
+
+Safe: CMS_Production
+  Accounts:
+    - db_admin (SQL Server SA)
+    - linux_root (App servers)
+    - network_admin (Firewalls)
+    - cloud_admin (AWS/Azure)
+
+Password Policy:
+  Length: 32 characters
+  Complexity: Upper, lower, number, special
+  Rotation: After each check-in
+  Max Checkout: 4 hours
+
+Workflow:
+  Requestor -> Manager Approval -> SOC Notification
+  
+  Emergency Access:
+    Break-glass account available
+    Requires: Incident ticket number
+    Alert: Immediate to CISO
+
+Session Recording:
+  All sessions recorded
+  Keystroke logging: Enabled
+  Retention: 1 year
+  Searchable: Yes`
+            },
+            cloudGateway: {
+                name: "☁️ Cloud Gateway / VPN",
+                category: "Cloud",
+                categoryColor: "#7c3aed",
+                purpose: "Secure connectivity to cloud-hosted CMS",
+                controls: [
+                    { name: "Dedicated Connection", desc: "Direct Connect / ExpressRoute" },
+                    { name: "IPSec VPN Backup", desc: "Encrypted tunnel as failover" },
+                    { name: "AES-256-GCM", desc: "Network encryption" },
+                    { name: "Certificate Auth", desc: "Mutual certificate validation" },
+                    { name: "Traffic Filtering", desc: "Whitelist IPs and ports only" },
+                    { name: "Bandwidth Monitoring", desc: "Detect unusual transfers" }
+                ],
+                config: `# AWS Direct Connect / Azure ExpressRoute
+
+Connection:
+  Type: Dedicated 1Gbps
+  Provider: Local ISP
+  Redundancy: Dual connections (A/B)
+  
+Encryption:
+  MACsec: Enabled (Layer 2)
+  IPSec: Backup VPN (AES-256-GCM)
+
+Virtual Interfaces:
+  - Private VIF to CMS VPC
+  - No Public VIF (internet-bound traffic blocked)
+
+Firewall Rules:
+  Allow: 10.100.0.0/16 (CMS) <-> 10.1.0.0/16 (Bank)
+  Ports: 443 (API), 8443 (Card Auth)
+  Deny: All other traffic
+
+Monitoring:
+  CloudWatch/Azure Monitor metrics
+  Alert on: >80% utilization, connection down
+  Log: All traffic to S3/Blob (encrypted)`
+            },
+            cmsCloud: {
+                name: "💳 Cloud CMS Platform",
+                category: "Cloud",
+                categoryColor: "#7c3aed",
+                purpose: "Cloud-hosted Cards Management Solution",
+                controls: [
+                    { name: "PCI DSS Level 1", desc: "Vendor-maintained compliance" },
+                    { name: "SOC 2 Type II", desc: "Annual security audit" },
+                    { name: "Data Residency", desc: "Approved regions only" },
+                    { name: "TLS 1.3", desc: "Encryption in transit" },
+                    { name: "AES-256 + CMK", desc: "Customer-managed keys" },
+                    { name: "Access Reviews", desc: "Quarterly reviews" },
+                    { name: "Vendor Assessment", desc: "Annual security review" },
+                    { name: "Right to Audit", desc: "Contractual audit rights" }
+                ],
+                config: `# Shared Responsibility Model
+
+╔═══════════════════════════════════════════════╗
+║         CMS VENDOR RESPONSIBLE FOR:           ║
+╠═══════════════════════════════════════════════╣
+║ ✓ Physical data center security               ║
+║ ✓ Infrastructure patching & hardening         ║
+║ ✓ PCI DSS certification & audits              ║
+║ ✓ Network segmentation within cloud           ║
+║ ✓ Encryption key management (unless CMK)      ║
+║ ✓ Availability & disaster recovery            ║
+║ ✓ Security monitoring of platform             ║
+╚═══════════════════════════════════════════════╝
+
+╔═══════════════════════════════════════════════╗
+║       FORTRESS BANK RESPONSIBLE FOR:          ║
+╠═══════════════════════════════════════════════╣
+║ ✓ User access management & reviews            ║
+║ ✓ API key security & rotation                 ║
+║ ✓ Data classification & handling              ║
+║ ✓ Integration security (our side)             ║
+║ ✓ Monitoring & alerting (our SIEM)            ║
+║ ✓ Incident response coordination              ║
+║ ✓ Vendor risk management & assessment         ║
+║ ✓ Compliance evidence collection              ║
+╚═══════════════════════════════════════════════╝`
+            }
+        };
+
+        function showDetails(equipmentId) {
+            const equipment = equipmentData[equipmentId];
+            if (!equipment) return;
+
+            document.getElementById('modalTitle').textContent = equipment.name;
+            document.getElementById('modalPurpose').textContent = equipment.purpose;
+            
+            const categorySpan = document.getElementById('modalCategory');
+            categorySpan.textContent = equipment.category + ' Layer';
+            categorySpan.style.backgroundColor = equipment.categoryColor;
+
+            const controlsDiv = document.getElementById('securityControls');
+            controlsDiv.innerHTML = equipment.controls.map(ctrl => `
+                <div class="bg-gray-600 rounded-lg p-3">
+                    <div class="font-semibold text-white">${ctrl.name}</div>
+                    <div class="text-sm text-gray-300 mt-1">${ctrl.desc}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('configExample').textContent = equipment.config;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function filterLayer(layer) {
+            const equipment = document.querySelectorAll('.equipment');
+            equipment.forEach(eq => {
+                const eqLayer = eq.getAttribute('data-layer');
+                if (layer === 'all' || eqLayer === layer) {
+                    eq.style.opacity = '1';
+                    eq.style.pointerEvents = 'auto';
+                } else {
+                    eq.style.opacity = '0.2';
+                    eq.style.pointerEvents = 'none';
+                }
+            });
+        }
+
+        // Close modal on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Close modal on outside click
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') closeModal();
+        });
+    </script>
+</body>
+</html>
